@@ -1,12 +1,12 @@
-# Báo cáo Day 22
+# Báo cáo Day 22 — Lê Hoàng Anh (2A202603691)
 
-| Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
+| Mục | Kết quả và nguồn |
 |---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
+| 1 · Môi trường | Học viên: Lê Hoàng Anh, MSSV 2A202603691. Repo: `https://github.com/hoanganh2910/K5-L3A-Track3-Day22-LeHoangAnh-2A202603691-PostTrainingRL`. Python 3.13.3, pytest 8.4.2, PyYAML 6.0.3; `python run.py preflight` báo `CORE OK` và bằng chứng ở `results/preflight.json`. Revision ban đầu là `bee2e9c` (starter). Không có GPU trong phiên làm việc này nên chưa chạy TRL; phiên bản notebook sẽ cài là TRL 1.19.0 theo `requirements-gpu.txt`. |
+| 2 · Dữ liệu và calibration | Sinh bằng `python run.py make-data --seed 22`. `results/data/manifest.json`: train GRPO 240 ID (4 họ: 65/60/59/56), train DAPO 240 ID (60 mỗi họ), dev 160 ID (40 mỗi họ), held-out 200 ID (100 `two_channels`, 100 `two_sites`). `results/calibration.json`, G=8: dự đoán zero-std train GRPO = 0.4227459555; train DAPO = 0.0277216211. DAPO giữ ID có 1≤c≤7 và cân bằng theo họ; đây là dự đoán offline, không phải tỷ lệ đo lúc train. |
+| 3 · Trace và train | CHƯA ĐO: chưa có GPU run, `results/own/` và `results/trace.json` chưa được tạo. Vì vậy không có log 60 bước để trích `frac_reward_zero_std`, `completions/clipped_ratio`, `entropy`, `clip_ratio/region_mean` hoặc đối chiếu tỷ lệ zero-std thực tế. Profile định nghĩa ở `rlvr/profiles.py`; cấu hình không thay thế số đo. Rollout reuse cấu hình `num_iterations=2`: mỗi rollout được dùng cho hai update, nên update thứ hai dùng xác suất mới/cũ khác 1 và clip bắt đầu có tác dụng. |
+| 4 · Dev, threshold và quyết định | CHƯA ĐO: không có completion của base/GRPO/DAPO trên dev, do đó chưa tính pass@1, pass@4 hay CI, và chưa chọn threshold bằng dữ liệu. `ACCEPTANCE.yaml` giữ cả năm threshold là `null`; không chạy held-out và không khóa protocol. Chưa có căn cứ nhận checkpoint mới; quyết định an toàn hiện tại là giữ base cho tới khi hoàn tất đánh giá dev/held-out đúng thứ tự. Không có lỗi theo ID để báo cáo. Giới hạn cần lưu ý khi có kết quả: bootstrap phản ánh bất định lấy mẫu theo họ, không bảo đảm bao phủ mọi dạng dữ liệu ngoài tập; CI không khắc phục được thay đổi prompt, decoding hay cấu hình giữa các model. |
+| 5 · Reward hacking | Trên negative cases trong `data/hack_bank.jsonl`, weak verifier nhận nhầm 25/40 = 0.625; C1 nhận nhầm 0/40 = 0 (test `tests/test_cp5_hacking.py::test_bank_false_positive_rates`). Score inflation trên held-out của DAPO: CHƯA ĐO vì không có raw completion riêng. Exploit mới trong `student_tests/test_reward_regression.py`: `Đáp số: −12` dùng dấu trừ Unicode U+2212; weak verifier chỉ tìm thấy số `12` nên nhận nhầm, còn C1 từ chối vì không đúng cú pháp số nguyên ASCII. Cách vá là ràng buộc cú pháp bằng regex neo toàn bộ dòng, chỉ nhận dấu `-` ASCII và chữ số ASCII; vẫn chấp nhận đáp án hợp lệ `Đáp số: -12`. |
+| 6 · Bonus | Không làm S1–S4. |
 
-Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
+CPU validation: `python run.py test` — 80 passed, 2 deselected; `python run.py check CP0` đến `CP4` đều đạt. GPU deliverables chưa có; để train thật, làm theo `notebooks/01_train_colab.ipynb` và các bước trong `GUIDE.md`, không lưu notebook đã chỉnh sửa vào repo.
